@@ -1,0 +1,27 @@
+apiVersion: v1
+clusters:
+- cluster:
+    # The Kubernetes API server endpoint.
+    # Replace with your actual control-plane IP or DNS name.
+    server: https://[2600:1900:4000:c72d:0:11:0:0]:6443
+    # WARNING: insecure-skip-tls-verify: true is HIGHLY INSECURE and should NOT be used in production.
+    # For production, obtain the cluster's CA certificate and use 'certificate-authority-data' instead.
+    insecure-skip-tls-verify: true
+  name: kubernetes # A descriptive name for your cluster
+contexts:
+- context:
+    cluster: kubernetes
+    user: kube-admin-sa
+  name: my-helm-context # A descriptive name for this context
+current-context: my-helm-context # Sets this context as the default
+kind: Config
+preferences: {}
+users:
+- name: kube-admin-sa # A descriptive name for the user
+  user:
+    # Replace 'YOUR_ACTUAL_BEARER_TOKEN' with a valid Kubernetes bearer token.
+    # This token grants authentication to the Kubernetes API server.
+    # Common ways to get a token include:
+    # 1. From a ServiceAccount: kubectl create token <serviceaccount-name> -n <namespace>
+    # 2. From your cloud provider's CLI (e.g., gcloud, aws eks get-token)
+    token: eyJhbGciOiJSUzI1NiIsImtpZCI6Imc4cnRGV1U1bDVZSm1PcERWRzJ4aFEzenM1NFc1QndZaHNTbjFhN3ZoNDQifQ.eyJhdWQiOlsiaHR0cHM6Ly9rdWJlcm5ldGVzLmRlZmF1bHQuc3ZjLmRvY2tlcmtuaWdodC5jb20iXSwiZXhwIjoxNzUzOTQxMzE0LCJpYXQiOjE3NTMzMzY1MTQsImlzcyI6Imh0dHBzOi8va3ViZXJuZXRlcy5kZWZhdWx0LnN2Yy5kb2NrZXJrbmlnaHQuY29tIiwianRpIjoiYmY2NTBiMGYtMjA5Yi00ZjlkLTljMjctM2I1OGU4NTIwZTNkIiwia3ViZXJuZXRlcy5pbyI6eyJuYW1lc3BhY2UiOiJrdWJlLXN5c3RlbSIsInNlcnZpY2VhY2NvdW50Ijp7Im5hbWUiOiJrdWJlLWFkbWluLXNhIiwidWlkIjoiYTA3OGY5OGItZGVmZi00ODk4LTk2ZGUtNDAzMzdlODEzYzI0In19LCJuYmYiOjE3NTMzMzY1MTQsInN1YiI6InN5c3RlbTpzZXJ2aWNlYWNjb3VudDprdWJlLXN5c3RlbTprdWJlLWFkbWluLXNhIn0.Sl1GidZDqdne-FClGHeen8AiNnVTtCG1MDKDxCfskojH5a-rHRTWqWbQLH2f4zvO4AI90CSe3h2d3jlsLynED2joipyAQP3aZ-04KlxSkp57F4BLI3yVQZawk3DC5YiGKp_1yVWp7Tt5lORBk-ZCR9mNCKsyr48_iwKe_LmDrMjYWGdD3zLiKQa4uZgcFBe3JVL5k1jblkKF5kfg3LLUVESCLUwnmLxyLCUPPhTLUlIdGImTfcEW8Ru__j1bVxRxrR6eCyFzX8Tu1fyp5ibdsZOIlzti3iZIhUIJH_uQ2588OQGZkjsGGdIPxNVbZLpOgtskt6Zb1Y9PUGJGXWRi6g

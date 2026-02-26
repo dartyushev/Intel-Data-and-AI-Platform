@@ -1,0 +1,16 @@
+# ./patch/jmeter.yaml
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: jmeter # This is the Zookeeper StatefulSet name
+spec:
+  volumeClaimTemplates:
+  - metadata:
+      name: test-data # CONFIRM THIS NAME from the original 
+    spec:
+      storageClassName: directpv-min-io
+      accessModes: 
+      - ReadWriteOnce # Confirm access mode
+      resources:
+        requests:
+          storage: 1Gi # Confirm desired size

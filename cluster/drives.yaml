@@ -1,0 +1,18 @@
+version: v1
+nodes:
+    - name: dt-pltfm-dev-worker-01
+      drives:
+        - id: 8:16$C4iVf7RddJhc5LBmLQedr1uYIvN5IW+2QxbyMRFWQ0c=
+          name: sdb
+          size: 10737418240
+          make: Google PersistentDisk
+          fs: xfs
+          select: "yes"
+    - name: dt-pltfm-dev-worker-02
+      drives:
+        - id: 8:16$USIB/zD0W78XxDS2lVfzINf1AbQyjgQ1TG1ZnLShl4c=
+          name: sdb
+          size: 10737418240
+          make: Google PersistentDisk
+          fs: xfs
+          select: "yes"

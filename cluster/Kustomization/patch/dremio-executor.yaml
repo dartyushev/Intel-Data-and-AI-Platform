@@ -1,0 +1,44 @@
+# dremio-executor.yaml
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: dremio-executor
+spec:
+  template:
+    spec:
+      # # Added GKE compute classes.
+      # # https://cloud.google.com/kubernetes-engine/docs/how-to/autopilot-compute-classes
+      # nodeSelector:
+      #   cloud.google.com/compute-class: "Performance"
+      #   cloud.google.com/machine-family: "h3"
+      containers:
+      - name: dremio-executor
+        # Increased resources for JMeter tests.
+        resources:
+          requests:
+            cpu: 1
+            memory: 4Gi
+          limits:
+            cpu: 1
+            memory: 4Gi
+  volumeClaimTemplates:
+  - metadata:
+      name: dremio-default-executor-volume
+    spec:
+      storageClassName: directpv-min-io
+      accessModes:
+      - ReadWriteOnce
+      resources:
+        requests:
+          storage: 1Gi
+  - metadata:
+      name: dremio-default-executor-c3-0
+    spec:
+      # Use premium SSD persistent disks for JMeter tests.
+      storageClassName: directpv-min-io
+      accessModes:
+      - ReadWriteOnce
+      resources:
+        requests:
+          # Increased resources for JMeter tests.
+          storage: 1Gi

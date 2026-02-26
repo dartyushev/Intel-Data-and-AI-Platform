@@ -1,0 +1,234 @@
+{\rtf1\ansi\ansicpg1252\cocoartf2822
+\cocoatextscaling0\cocoaplatform0{\fonttbl\f0\fnil\fcharset0 Menlo-Regular;\f1\fnil\fcharset0 Menlo-Bold;\f2\froman\fcharset0 Times-Roman;
+}
+{\colortbl;\red255\green255\blue255;}
+{\*\expandedcolortbl;;}
+{\*\listtable{\list\listtemplateid1\listhybrid{\listlevel\levelnfc0\levelnfcn0\leveljc0\leveljcn0\levelfollow0\levelstartat1\levelspace360\levelindent0{\*\levelmarker \{decimal\}}{\leveltext\leveltemplateid1\'01\'00;}{\levelnumbers\'01;}\fi-360\li720\lin720 }{\listlevel\levelnfc23\levelnfcn23\leveljc0\leveljcn0\levelfollow0\levelstartat1\levelspace360\levelindent0{\*\levelmarker \{circle\}}{\leveltext\leveltemplateid2\'01\uc0\u9702 ;}{\levelnumbers;}\fi-360\li1440\lin1440 }{\listname ;}\listid1}
+{\list\listtemplateid2\listhybrid{\listlevel\levelnfc0\levelnfcn0\leveljc0\leveljcn0\levelfollow0\levelstartat1\levelspace360\levelindent0{\*\levelmarker \{decimal\}}{\leveltext\leveltemplateid101\'01\'00;}{\levelnumbers\'01;}\fi-360\li720\lin720 }{\listname ;}\listid2}
+{\list\listtemplateid3\listhybrid{\listlevel\levelnfc23\levelnfcn23\leveljc0\leveljcn0\levelfollow0\levelstartat1\levelspace360\levelindent0{\*\levelmarker \{disc\}}{\leveltext\leveltemplateid201\'01\uc0\u8226 ;}{\levelnumbers;}\fi-360\li720\lin720 }{\listname ;}\listid3}}
+{\*\listoverridetable{\listoverride\listid1\listoverridecount0\ls1}{\listoverride\listid2\listoverridecount0\ls2}{\listoverride\listid3\listoverridecount0\ls3}}
+\margl1440\margr1440\vieww33700\viewh19940\viewkind0
+\deftab720
+\pard\pardeftab720\sa240\partightenfactor0
+
+\f0\fs28 \cf0 \expnd0\expndtw0\kerning0
+Gracefully shutting down a Kubernetes cluster involves ensuring that running applications have a chance to terminate cleanly, data is not corrupted, and the cluster can be brought back online successfully. This is particularly important for stateful applications.\
+\pard\pardeftab720\partightenfactor0
+\cf0 \
+\pard\pardeftab720\sa240\partightenfactor0
+\cf0 \
+Here's a step-by-step guide for a graceful Kubernetes cluster shutdown:\
+\pard\pardeftab720\sa240\partightenfactor0
+
+\f1\b \cf0 Phase 1: Pre-Shutdown Preparations and Checks
+\f0\b0 \
+\pard\tx220\tx720\pardeftab720\li720\fi-720\sa240\partightenfactor0
+\ls1\ilvl0
+\f1\b \cf0 \kerning1\expnd0\expndtw0 {\listtext	1	}\expnd0\expndtw0\kerning0
+Document Your Cluster State:
+\f0\b0 \
+\pard\tx940\tx1440\pardeftab720\li1440\fi-1440\sa240\partightenfactor0
+\ls1\ilvl1\cf0 \kerning1\expnd0\expndtw0 {\listtext	\uc0\u9702 	}\expnd0\expndtw0\kerning0
+Record the current state of your deployments, services, persistent volumes, and any custom resources.\
+\ls1\ilvl1\kerning1\expnd0\expndtw0 {\listtext	\uc0\u9702 	}\expnd0\expndtw0\kerning0
+Take note of the number of replicas for all your deployments and stateful sets.\
+\ls1\ilvl1\kerning1\expnd0\expndtw0 {\listtext	\uc0\u9702 	}\expnd0\expndtw0\kerning0
+List all namespaces.\
+\ls1\ilvl1\kerning1\expnd0\expndtw0 {\listtext	\uc0\u9702 	}\expnd0\expndtw0\kerning0
+kubectl --kubeconfig ./Helm/helm-config.yaml get all --all-namespaces\
+\ls1\ilvl1\kerning1\expnd0\expndtw0 {\listtext	\uc0\u9702 	}\expnd0\expndtw0\kerning0
+kubectl --kubeconfig ./Helm/helm-config.yaml get pv,pvc --all-namespaces\
+\ls1\ilvl1\kerning1\expnd0\expndtw0 {\listtext	\uc0\u9702 	}\expnd0\expndtw0\kerning0
+kubectl --kubeconfig ./Helm/helm-config.yaml get deployments,statefulsets --all-namespaces\
+\pard\tx220\tx720\pardeftab720\li720\fi-720\sa240\partightenfactor0
+\ls1\ilvl0
+\f1\b \cf0 \kerning1\expnd0\expndtw0 {\listtext	2	}\expnd0\expndtw0\kerning0
+Notify Stakeholders:
+\f0\b0 \
+\pard\tx940\tx1440\pardeftab720\li1440\fi-1440\sa240\partightenfactor0
+\ls1\ilvl1\cf0 \kerning1\expnd0\expndtw0 {\listtext	\uc0\u9702 	}\expnd0\expndtw0\kerning0
+Inform anyone using the cluster about the planned downtime.\
+\pard\tx220\tx720\pardeftab720\li720\fi-720\sa240\partightenfactor0
+\ls1\ilvl0
+\f1\b \cf0 \kerning1\expnd0\expndtw0 {\listtext	3	}\expnd0\expndtw0\kerning0
+Backup etcd Data (CRITICAL!):
+\f0\b0  This is the most crucial step for disaster recovery. etcd stores the entire state of your Kubernetes cluster.\
+\pard\tx940\tx1440\pardeftab720\li1440\fi-1440\sa240\partightenfactor0
+\ls1\ilvl1
+\f1\b \cf0 \kerning1\expnd0\expndtw0 {\listtext	\uc0\u9702 	}\expnd0\expndtw0\kerning0
+On one of your control plane nodes (e.g., dt-pltfm-dev-master-01.dockerknight.com):
+\f0\b0 \uc0\u8232 Bash\u8232 \u8232 # Identify the etcd Pod (it's usually in kube-system namespace)\
+\pard\tx940\tx1440\pardeftab720\li1440\fi-1440\partightenfactor0
+\ls1\ilvl1\cf0 \kerning1\expnd0\expndtw0 {\listtext	\uc0\u9702 	}\expnd0\expndtw0\kerning0
+ETCD_POD=$(kubectl --kubeconfig /etc/kubernetes/admin.conf get pods -n kube-system -l component=etcd -o jsonpath='\{.items[0].metadata.name\}')\
+\ls1\ilvl1\kerning1\expnd0\expndtw0 {\listtext	\uc0\u9702 	}\expnd0\expndtw0\kerning0
+\
+\ls1\ilvl1\kerning1\expnd0\expndtw0 {\listtext	\uc0\u9702 	}\expnd0\expndtw0\kerning0
+# Get etcd environment variables (especially ETCDCTL_API)\
+\ls1\ilvl1\kerning1\expnd0\expndtw0 {\listtext	\uc0\u9702 	}\expnd0\expndtw0\kerning0
+# This might vary based on your kubeadm version and setup.\
+\ls1\ilvl1\kerning1\expnd0\expndtw0 {\listtext	\uc0\u9702 	}\expnd0\expndtw0\kerning0
+# Often it's ETCDCTL_API=3\
+\ls1\ilvl1\kerning1\expnd0\expndtw0 {\listtext	\uc0\u9702 	}\expnd0\expndtw0\kerning0
+# Use 'kubectl exec' to get the etcdctl version and API from the pod:\
+\ls1\ilvl1\kerning1\expnd0\expndtw0 {\listtext	\uc0\u9702 	}\expnd0\expndtw0\kerning0
+kubectl --kubeconfig /etc/kubernetes/admin.conf exec -it $ETCD_POD -n kube-system -- etcdctl version\
+\ls1\ilvl1\kerning1\expnd0\expndtw0 {\listtext	\uc0\u9702 	}\expnd0\expndtw0\kerning0
+\
+\ls1\ilvl1\kerning1\expnd0\expndtw0 {\listtext	\uc0\u9702 	}\expnd0\expndtw0\kerning0
+# Get the required certificates\
+\ls1\ilvl1\kerning1\expnd0\expndtw0 {\listtext	\uc0\u9702 	}\expnd0\expndtw0\kerning0
+# These are usually in /etc/kubernetes/pki on your control plane node\
+\ls1\ilvl1\kerning1\expnd0\expndtw0 {\listtext	\uc0\u9702 	}\expnd0\expndtw0\kerning0
+export ETCDCTL_CACERT=/etc/kubernetes/pki/etcd/ca.crt\
+\ls1\ilvl1\kerning1\expnd0\expndtw0 {\listtext	\uc0\u9702 	}\expnd0\expndtw0\kerning0
+export ETCDCTL_CERT=/etc/kubernetes/pki/etcd/peer.crt # Or apiserver-etcd-client.crt\
+\ls1\ilvl1\kerning1\expnd0\expndtw0 {\listtext	\uc0\u9702 	}\expnd0\expndtw0\kerning0
+export ETCDCTL_KEY=/etc/kubernetes/pki/etcd/peer.key # Or apiserver-etcd-client.key\
+\ls1\ilvl1\kerning1\expnd0\expndtw0 {\listtext	\uc0\u9702 	}\expnd0\expndtw0\kerning0
+export ETCDCTL_ENDPOINTS=$(kubectl --kubeconfig /etc/kubernetes/admin.conf get cm kubeadm-config -n kube-system -o jsonpath='\{.data.ClusterConfiguration\}' | grep controlPlaneEndpoint | awk -F'://' '\{print $2\}' | sed 's/:6443/:2379/g') # Adjust if you have multiple etcd members directly configured or use the control plane endpoint if it resolves to all etcd members. Otherwise list individual etcd client endpoints.\
+\ls1\ilvl1\kerning1\expnd0\expndtw0 {\listtext	\uc0\u9702 	}\expnd0\expndtw0\kerning0
+\
+\ls1\ilvl1\kerning1\expnd0\expndtw0 {\listtext	\uc0\u9702 	}\expnd0\expndtw0\kerning0
+# If ETCDCTL_ENDPOINTS is not set, or is complex, you can often find them in the etcd static pod manifest:\
+\ls1\ilvl1\kerning1\expnd0\expndtw0 {\listtext	\uc0\u9702 	}\expnd0\expndtw0\kerning0
+# grep -oP 'client-urls=\\K[^ ]+' /etc/kubernetes/manifests/etcd.yaml | sed 's/,/ /g' | xargs -n1 echo\
+\ls1\ilvl1\kerning1\expnd0\expndtw0 {\listtext	\uc0\u9702 	}\expnd0\expndtw0\kerning0
+# For a single node, it might just be https://127.0.0.1:2379\
+\ls1\ilvl1\kerning1\expnd0\expndtw0 {\listtext	\uc0\u9702 	}\expnd0\expndtw0\kerning0
+\
+\ls1\ilvl1\kerning1\expnd0\expndtw0 {\listtext	\uc0\u9702 	}\expnd0\expndtw0\kerning0
+# Save the snapshot\
+\ls1\ilvl1\kerning1\expnd0\expndtw0 {\listtext	\uc0\u9702 	}\expnd0\expndtw0\kerning0
+sudo ETCDCTL_API=3 etcdctl --endpoints=$\{ETCDCTL_ENDPOINTS\} --cacert=$\{ETCDCTL_CACERT\} --cert=$\{ETCDCTL_CERT\} --key=$\{ETCDCTL_KEY\} snapshot save /var/lib/etcd/snapshot.db\
+\ls1\ilvl1\kerning1\expnd0\expndtw0 {\listtext	\uc0\u9702 	}\expnd0\expndtw0\kerning0
+\
+\ls1\ilvl1\kerning1\expnd0\expndtw0 {\listtext	\uc0\u9702 	}\expnd0\expndtw0\kerning0
+# Verify the snapshot\
+\ls1\ilvl1\kerning1\expnd0\expndtw0 {\listtext	\uc0\u9702 	}\expnd0\expndtw0\kerning0
+sudo ETCDCTL_API=3 etcdctl snapshot status /var/lib/etcd/snapshot.db\
+\ls1\ilvl1\kerning1\expnd0\expndtw0 {\listtext	\uc0\u9702 	}\expnd0\expndtw0\kerning0
+\
+\ls1\ilvl1\kerning1\expnd0\expndtw0 {\listtext	\uc0\u9702 	}\expnd0\expndtw0\kerning0
+# Copy the snapshot to a safe, off-cluster location!\
+\ls1\ilvl1\kerning1\expnd0\expndtw0 {\listtext	\uc0\u9702 	}\expnd0\expndtw0\kerning0
+sudo scp /var/lib/etcd/snapshot.db user@remote-backup-server:/path/to/backup/\
+\ls1\ilvl1\kerning1\expnd0\expndtw0 {\listtext	\uc0\u9702 	}\expnd0\expndtw0\kerning0
+\uc0\u8232 \u8232 \u8232 \
+\pard\tx940\tx1440\pardeftab720\li1440\fi-1440\sa240\partightenfactor0
+\ls1\ilvl1
+\f1\b \cf0 \kerning1\expnd0\expndtw0 {\listtext	\uc0\u9702 	}\expnd0\expndtw0\kerning0
+Alternative for kubeadm users:
+\f0\b0  kubeadm often includes an etcdctl wrapper.\uc0\u8232 Bash\u8232 \u8232 # On your master node:\
+\pard\tx940\tx1440\pardeftab720\li1440\fi-1440\partightenfactor0
+\ls1\ilvl1\cf0 \kerning1\expnd0\expndtw0 {\listtext	\uc0\u9702 	}\expnd0\expndtw0\kerning0
+sudo ETCDCTL_API=3 /usr/local/bin/etcdctl snapshot save /var/lib/etcd/snapshot.db \\\
+\ls1\ilvl1\kerning1\expnd0\expndtw0 {\listtext	\uc0\u9702 	}\expnd0\expndtw0\kerning0
+    --cacert=/etc/kubernetes/pki/etcd/ca.crt \\\
+\ls1\ilvl1\kerning1\expnd0\expndtw0 {\listtext	\uc0\u9702 	}\expnd0\expndtw0\kerning0
+    --cert=/etc/kubernetes/pki/etcd/peer.crt \\\
+\ls1\ilvl1\kerning1\expnd0\expndtw0 {\listtext	\uc0\u9702 	}\expnd0\expndtw0\kerning0
+    --key=/etc/kubernetes/pki/etcd/peer.key \\\
+\ls1\ilvl1\kerning1\expnd0\expndtw0 {\listtext	\uc0\u9702 	}\expnd0\expndtw0\kerning0
+    --endpoints=https://127.0.0.1:2379 # Or your load balancer IP/DNS on port 2379 if configured for etcd\
+\ls1\ilvl1\kerning1\expnd0\expndtw0 {\listtext	\uc0\u9702 	}\expnd0\expndtw0\kerning0
+\uc0\u8232 \u8232 \u8232 \u8232 Again, verify and copy to a safe place.\
+\pard\pardeftab720\sa240\partightenfactor0
+\cf0 \
+\pard\pardeftab720\sa319\partightenfactor0
+
+\f1\b \cf0 Phase 2: Draining and Scaling Down Workloads\
+\pard\pardeftab720\sa240\partightenfactor0
+
+\f0\b0 \cf0 \
+This phase ensures your applications gracefully shut down and release resources.\
+\pard\tx220\tx720\pardeftab720\li720\fi-720\sa240\partightenfactor0
+\ls2\ilvl0
+\f1\b \cf0 \kerning1\expnd0\expndtw0 {\listtext	1	}\expnd0\expndtw0\kerning0
+Cordon all nodes (stop scheduling new pods):
+\f0\b0  This prevents new pods from being scheduled on any node during the shutdown process.\
+\pard\tx220\tx720\pardeftab720\li720\fi-720\sa240\partightenfactor0
+\cf0 kubectl --kubeconfig ./Helm/helm-config.yaml get nodes -o name | xargs -I \{\} kubectl --kubeconfig ./Helm/helm-config.yaml cordon \{\}\
+\
+\pard\pardeftab720\sa240\partightenfactor0
+\cf0 Verify: kubectl --kubeconfig ./Helm/helm-config.yaml get nodes (all should show SchedulingDisabled).Verify: kubectl --kubeconfig ./Helm/helm-config.yaml get nodes (all should show SchedulingDisabled).\
+\pard\pardeftab720\sa240\partightenfactor0
+
+\f1\b \cf0 2	Drain all worker nodes:
+\f0\b0  This command gracefully evicts all pods from the worker nodes. Use appropriate flags for DaemonSets and EmptyDir volumes.\
+kubectl --kubeconfig ./Helm/helm-config.yaml get nodes -l '!node-role.kubernetes.io/control-plane' -o name | xargs -I \{\} kubectl --kubeconfig ./Helm/helm-config.yaml drain \{\} --ignore-daemonsets --delete-emptydir-data --force --grace-period=300 # 5 minutes grace\
+\
+
+\f1\b 3. 	Scale down application deployments and StatefulSets to zero replicas:
+\f0\b0  This is important for applications to release their Persistent Volume Claims (PVCs) cleanly. Do this after draining, or in parallel with draining for faster shutdown, but be aware of application-specific dependencies. 
+\f1\b Do NOT scale down critical system components (e.g., DNS, CNI, storage provisioners in kube-system).
+\f0\b0 \
+\pard\tx220\tx720\pardeftab720\li720\fi-720\sa240\partightenfactor0
+\ls3\ilvl0
+\f1\b \cf0 \kerning1\expnd0\expndtw0 {\listtext	\uc0\u8226 	}\expnd0\expndtw0\kerning0
+Identify applications to scale down:
+\f0\b0 \
+\pard\pardeftab720\sa240\partightenfactor0
+\cf0 kubectl --kubeconfig ./Helm/helm-config.yaml get deployments --all-namespaces\
+kubectl --kubeconfig ./Helm/helm-config.yaml get statefulsets --all-namespaces\
+\
+\pard\tx220\tx720\pardeftab720\li720\fi-720\sa240\partightenfactor0
+
+\f1\b \cf0 \kerning1\expnd0\expndtw0 	\'95	
+\f0\b0 \expnd0\expndtw0\kerning0
+Scale them down:\
+\pard\pardeftab720\partightenfactor0
+\cf0 # Example for a deployment\
+kubectl --kubeconfig ./Helm/helm-config.yaml scale deployment/<deployment-name> -n <namespace> --replicas=0\
+\
+kubectl --kubeconfig ./Helm/helm-config.yaml scale deployment/argo-workflows-server -n argo-workflows --replicas=0\
+kubectl --kubeconfig ./Helm/helm-config.yaml scale deployment/argo-workflows-server-controller -n argo-workflows --replicas=0\
+kubectl --kubeconfig ./Helm/helm-config.yaml scale deployment/argo-workflows-controller -n argo-workflows --replicas=0\
+kubectl --kubeconfig ./Helm/helm-config.yaml scale deployment/argo-workflows-workflow-controller -n argo-workflows --replicas=0\
+kubectl --kubeconfig ./Helm/helm-config.yaml scale deployment/ingress-nginx-controller -n ingress-nginx --replicas=0\
+\
+# Example for a StatefulSet\
+kubectl --kubeconfig ./Helm/helm-config.yaml scale statefulset/<statefulset-name> -n <namespace> --replicas=0\
+\
+kubectl --kubeconfig ./Helm/helm-config.yaml scale statefulset/dremio-coordinator -n dremio --replicas=0\
+kubectl --kubeconfig ./Helm/helm-config.yaml scale statefulset/dremio-executor -n dremio --replicas=0\
+kubectl --kubeconfig ./Helm/helm-config.yaml scale statefulset/dremio-master -n dremio --replicas=0\
+kubectl --kubeconfig ./Helm/helm-config.yaml scale statefulset/zk -n dremio --replicas=0\
+\
+\pard\tx220\tx720\pardeftab720\li720\fi-720\sa240\partightenfactor0
+
+\f1\b \cf0 \kerning1\expnd0\expndtw0 	\'95	
+\f0\b0 \expnd0\expndtw0\kerning0
+Verify pods are terminated:\
+kubectl --kubeconfig ./Helm/helm-config.yaml get pods --all-namespaces\
+\
+ 
+\f1\b Phase 3: Shut Down Nodes\
+\pard\pardeftab720\sa240\partightenfactor0
+
+\f0\b0 \cf0 \
+This order helps maintain etcd quorum and API server availability for as long as possible.\
+\pard\pardeftab720\partightenfactor0
+
+\f1\b \cf0    1. Shut down worker nodes:
+\f0\b0  After draining, you can safely power off your worker nodes.\
+\
+sudo systemctl stop kubelet containerd\
+# or sudo systemctl stop kubelet docker\
+\
+sudo shutdown -h now\
+\
+   2. Shut down secondary control plane nodes:\
+\
+sudo systemctl stop kubelet containerd\
+# If your master components are not static pods managed by kubelet, you might need to stop them explicitly:\
+# sudo systemctl stop kube-apiserver kube-scheduler kube-controller-manager etcd\
+sudo shutdown -h now\
+\
+    3. Shut down the primary control plane node (or the last remaining one):\
+\
+sudo systemctl stop kubelet containerd\
+sudo shutdown -h now
+\f2\fs24 \
+\
+}

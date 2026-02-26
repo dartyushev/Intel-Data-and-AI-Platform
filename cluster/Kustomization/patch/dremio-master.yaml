@@ -1,0 +1,33 @@
+# dremio-master.yaml
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: dremio-master
+spec:
+  # This patch targets the existing volumeClaimTemplates structure
+  volumeClaimTemplates:
+  - metadata:
+      name: dremio-master-volume # Ensure this matches the existing template name
+    spec:
+      storageClassName: directpv-min-io # This is the missing piece!
+      # accessModes and resources.requests.storage are already there, but including them
+      # in the patch will ensure they are consistent if you change them later.
+      accessModes: 
+      - ReadWriteOnce
+      resources:
+        requests:
+          storage: 1Gi
+  template:
+    spec:
+      # ... (your existing nodeSelector and resource requests)
+      containers:
+      - name: dremio-master-coordinator
+        resources:
+          requests:
+            cpu: 2
+            memory: 8Gi
+          limits:
+            cpu: 2
+            memory: 8Gi
+        # The volumeMounts were already correct in the live StatefulSet,
+        # but including it here doesn't hurt and reinforces the connection.

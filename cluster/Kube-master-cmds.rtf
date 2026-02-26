@@ -1,0 +1,214 @@
+{\rtf1\ansi\ansicpg1252\cocoartf2822
+\cocoatextscaling0\cocoaplatform0{\fonttbl\f0\fnil\fcharset0 Menlo-Regular;\f1\fswiss\fcharset0 Helvetica;\f2\fmodern\fcharset0 Courier;
+}
+{\colortbl;\red255\green255\blue255;\red27\green27\blue27;\red247\green247\blue247;\red151\green0\blue126;
+\red14\green78\blue215;\red255\green255\blue255;\red73\green17\blue135;\red239\green239\blue239;\red181\green0\blue19;
+\red234\green236\blue255;\red33\green36\blue46;\red27\green30\blue38;\red9\green0\blue255;\red20\green0\blue196;
+\red13\green100\blue1;\red0\green0\blue0;\red109\green115\blue120;\red23\green24\blue24;\red182\green185\blue204;
+}
+{\*\expandedcolortbl;;\cssrgb\c14118\c14118\c14118;\cssrgb\c97647\c97647\c97647;\cssrgb\c66667\c5098\c56863;
+\cssrgb\c4706\c40392\c87451;\cssrgb\c100000\c100000\c100000;\cssrgb\c36078\c14902\c60000;\cssrgb\c94902\c94902\c94902;\cssrgb\c76863\c10196\c8627;
+\cssrgb\c93333\c94118\c100000;\cssrgb\c17255\c18824\c23922;\cssrgb\c14118\c15686\c19608\c50196;\cssrgb\c5490\c5490\c100000;\cssrgb\c10980\c0\c81176;
+\cssrgb\c0\c45490\c0;\cssrgb\c0\c1\c1;\cssrgb\c50196\c52549\c54510;\cssrgb\c11765\c12157\c12549;\cssrgb\c76471\c77647\c83922;
+}
+\margl1440\margr1440\vieww33700\viewh19940\viewkind0
+\deftab720
+\pard\pardeftab720\partightenfactor0
+
+\f0\fs28 \cf2 \cb3 \expnd0\expndtw0\kerning0
+sudo apt \cf4 update\cf2 \
+sudo apt install sudo tmux gpg curl apt-transport-https ca-certificates -y\
+\
+sudo hostnamectl set-hostname {\field{\*\fldinst{HYPERLINK "https://console.cloud.google.com/compute/instancesDetail/zones/us-central1-a/instances/dt-pltfm-dev-worker-01?authuser=2&hl=en&inv=1&invt=Ab3GFA&project=sunlit-webbing-466216-p0&supportedpurview=project"}}{\fldrslt 
+\f1 \cf5 \cb6 \ul \ulc5 dt-pltfm-dev-master-0}}
+\f1 \cf5 \cb6 \ul \ulc5 2.dockerknight.com
+\f0 \cf2 \cb1 \ulnone \
+\pard\pardeftab720\partightenfactor0
+\cf7 \cb3 echo\cf2  {\field{\*\fldinst{HYPERLINK "https://console.cloud.google.com/compute/instancesDetail/zones/us-central1-a/instances/dt-pltfm-dev-worker-01?authuser=2&hl=en&inv=1&invt=Ab3GFA&project=sunlit-webbing-466216-p0&supportedpurview=project"}}{\fldrslt 
+\f1 \cf5 \cb6 \ul dt-pltfm-dev-master-0}}
+\f1 \cf5 \cb6 \ul 2
+\f0 \cf2 \cb3 \ulnone  | sudo \cf7 tee\cf2  /etc/hostname\cb1 \
+\
+sudo vi 
+\fs30 \cb8 /etc/hosts\
+\pard\pardeftab720\partightenfactor0
+
+\fs28 \cf2 10.0.0.20 dt-pltfm-dev-master-01.dockerknight.com dt-pltfm-dev-master-01\
+10.0.0.22 dt-pltfm-dev-worker-02.dockerknight.com dt-pltfm-dev-worker-02\
+10.0.0.23 dt-pltfm-dev-worker-03.dockerknight.com dt-pltfm-dev-worker-03\
+10.0.0.21 dt-pltfm-dev-worker-01.dockerknight.com dt-pltfm-dev-worker-01\
+10.0.0.40 dt-pltfm-dev-master-01.dockerknight.com dt-pltfm-dev-master-02
+\fs30 \
+\
+\pard\pardeftab720\partightenfactor0
+
+\fs28 \cf2 \cb3 sudo swapoff -a\
+sudo sed -i \cf9 '/ swap / s/^\\(.*\\)$/#\\1/g'\cf2  /etc/fstab\
+\
+sudo apt install ufw\
+sudo ufw allow 22/tcp\
+\pard\pardeftab720\partightenfactor0
+\cf2 sudo ufw allow 53/tcp\
+sudo ufw allow 53/udp\
+sudo ufw allow 179/tcp #Calico BGP peering\
+sudo ufw allow 9047/tcp #Dremio Master readiness probe\
+\pard\pardeftab720\partightenfactor0
+\cf2 sudo ufw allow 6443/tcp\
+sudo ufw allow 2379/tcp\
+sudo ufw allow 2380/tcp\
+sudo ufw allow 10250/tcp\
+sudo ufw allow 10251/tcp\
+sudo ufw allow 10252/tcp\
+sudo ufw allow 10255/tcp\
+\pard\pardeftab720\partightenfactor0
+
+\f2\fs32 \cf10 \cb11 sudo ufw enable\
+
+\fs28 \cb12 sudo systemctl enable ufw.service
+\f0 \cf2 \cb3 \
+sudo ufw reload\
+\
+\pard\pardeftab720\partightenfactor0
+\cf7 cat\cf2  <<\cf9 EOF | sudo tee /etc/modules-load.d/containerd.conf \cb1 \
+\pard\pardeftab720\partightenfactor0
+\cf9 \cb3 overlay \cb1 \
+\cb3 br_netfilter\cb1 \
+\cb3 EOF\
+\
+\pard\pardeftab720\partightenfactor0
+
+\fs32 \cf2 \cb8 sudo modprobe overlay \
+sudo modprobe br_netfilter\
+\
+\pard\pardeftab720\partightenfactor0
+
+\fs28 \cf7 \cb3 cat\cf2  <<\cf9 EOF | sudo tee /etc/sysctl.d/99-kubernetes-k8s.conf\cb1 \
+\pard\pardeftab720\partightenfactor0
+\cf9 \cb3 net.bridge.bridge-nf-call-iptables = 1\cb1 \
+\cb3 net.ipv4.ip_forward = 1 \cb1 \
+\cb3 net.bridge.bridge-nf-call-ip6tables = 1 \cb1 \
+\cb3 EOF\
+\
+\pard\pardeftab720\partightenfactor0
+\cf2 sudo /usr/sbin/sysctl --system\cb1 \
+\cb3 \
+sudo apt -y install containerd\cb1 \
+\cb3 \
+containerd config \cf4 default\cf2  | sudo tee /etc/containerd/config.toml >\cf13 /dev/\cf4 null\cf2  \cf14 2\cf2 >&\cf14 1\cf2 \cb1 \
+\cb3 \
+sudo nano /etc/containerd/config.toml\cb1 \
+\cb3 #Locate the [plugins.\cf9 "io.containerd.grpc.v1.cri"\cf2 .containerd.runtimes.runc.options] section \
+\
+change \cf9 "SystemdCgroup = false"\cf2  \cf4 to\cf2  \cf9 "SystemdCgroup = true"\cf2 .
+\fs24 \
+
+\fs28 \
+sudo systemctl restart containerd\
+sudo systemctl \cf7 enable\cf2  containerd\
+\
+\cf7 echo\cf2  \cf9 'deb [signed-by=/etc/apt/keyrings/kubernetes-apt-keyring.gpg] https://pkgs.k8s.io/core:/stable:/v1.30/deb/ /'\cf2  | sudo \cf7 tee\cf2  /etc/apt/sources.list.d/kubernetes.list\
+curl -fsSL https://pkgs.k8s.io/core:/stable:/v1.30/deb/Release.key | sudo gpg --dearmor -o /etc/apt/keyrings/kubernetes-apt-keyring.gpg\
+\
+sudo apt \cf4 update\cf2 \cb1 \
+\cb3 sudo apt install kubelet kubeadm kubectl -y\cb1 \
+\cb3 sudo apt-mark \cf4 hold\cf2  kubelet kubeadm kubectl\cb1 \
+\cb3 sudo systemctl enable \cf15 --now kubelet\cf2 \cb1 \
+\cb3 \
+sudo nano kubeadm-\cf7 config\cf2 .yaml\cb1 \
+\pard\pardeftab720\partightenfactor0
+\cf16 \cb6 apiVersion: kubeadm.k8s.io/v1beta3 # API version for kubeadm configuration\
+kind: ClusterConfiguration # Defines the cluster-wide configuration for kubeadm init\
+kubernetesVersion: v1.30.0 # IMPORTANT: Specify your desired Kubernetes version (e.g., v1.29.0, v1.30.0)\
+controlPlaneEndpoint: "dt-pltfm-dev-master-01.dockerknight.com:6443" # IMPORTANT: The address for the control plane.\
+                                                                     # For HA, this is the load balancer IP/DNS.\
+                                                                     # For single node, it can be the master's IP or DNS.\
+                                                                     # Always include the port (6443 is default for API server).\
+\
+networking:\
+  podSubnet: "10.244.0.0/16" # IMPORTANT: CIDR for Pods. Must not overlap with your existing network.\
+                             # This is the default for Flannel. Adjust if using a different CNI.\
+  serviceSubnet: "10.245.0.0/16" # IMPORTANT: CIDR for Services. Must not overlap.  <-- Changed " to "\
+  dnsDomain: "dockerknight.com"  # Default DNS domain for the cluster             <-- Changed " to "\
+\
+apiServer:\
+  certSANs: # IMPORTANT: List all IP addresses and DNS names by which you might access the API server.\
+    - "dt-pltfm-dev-master-01.dockerknight.com" # The DNS name of your controlPlaneEndpoint\
+    - "10.0.0.20" # Example: The IP address of your master node\
+    #- "your-load-balancer-ip" # Example: If using a load balancer for HA\
+  extraArgs:\
+    # Example extra arguments for the API server (optional)\
+    # audit-log-path: "/var/log/kubernetes/audit.log"\
+    # audit-policy-file: "/etc/kubernetes/audit-policy.yaml"\
+\
+controllerManager:\
+  extraArgs:\
+    # Example extra arguments for the Controller Manager (optional)\
+    # node-cidr-mask-size: "24"\
+\
+scheduler:\
+  extraArgs:\
+    # Example extra arguments for the Scheduler (optional)\
+    # leader-elect: "true"\
+\
+---\
+apiVersion: kubelet.config.k8s.io/v1beta1 # API version for kubelet configuration\
+kind: KubeletConfiguration # Defines the kubelet's configuration\
+cgroupDriver: systemd # IMPORTANT: Ensure this matches your container runtime's cgroup driver (e.g., containerd, cri-o)\
+                             # 'systemd' is recommended for Ubuntu 22.04 and modern container runtimes.\cf17 \cb18 \
+\
+\pard\pardeftab720\partightenfactor0
+\cf2 \cb3 sudo kubeadm \cf4 init\cf2  --config kubeadm-config.yaml
+\f1\fs24 \cf0 \cb1 \kerning1\expnd0\expndtw0 \
+\pard\tx720\tx1440\tx2160\tx2880\tx3600\tx4320\tx5040\tx5760\tx6480\tx7200\tx7920\tx8640\pardeftab720\pardirnatural\partightenfactor0
+\cf0 \
+\pard\pardeftab720\partightenfactor0
+
+\f2\fs32 \cf19 \cb11 \expnd0\expndtw0\kerning0
+sudo kubeadm token create --print-join-command\
+\
+\pard\pardeftab720\partightenfactor0
+
+\f0\fs28 \cf2 \cb3 sudo kubectl --kubeconfig /etc/kubernetes/admin.conf apply -f https://raw.githubusercontent.com/projectcalico/calico/v3.26.1/manifests/calico.yaml\cb1 \
+\pard\pardeftab720\partightenfactor0
+
+\f1\fs24 \cf0 \kerning1\expnd0\expndtw0 \
+\pard\pardeftab720\partightenfactor0
+
+\f0\fs28 \cf2 \cb3 \expnd0\expndtw0\kerning0
+kubectl \cf7 create\cf2  deployment nginx \cf15 --image=nginx\cf2 \cb1 \
+\cb3 kubectl expose deployment nginx --\cf7 type\cf2 =NodePort --port=80\cb1 \
+\cb3 kubectl \cf4 get\cf2  deployment nginx\cb1 \
+\cb3 kubectl \cf4 get\cf2  service nginx\cb1 \
+\cb3 curl http://\cf4 <node-ip>\cf2 :\cf4 <node-port>\cf2 \cb1 \
+\pard\pardeftab720\partightenfactor0
+\cf0 \kerning1\expnd0\expndtw0 \
+sudo kubectl --kubeconfig /etc/kubernetes/admin.conf create serviceaccount kube-admin-sa -n kube-system\
+sudo kubectl --kubeconfig /etc/kubernetes/admin.conf create clusterrolebinding kube-admin-sa-cluster-admin-binding \\\
+  --clusterrole=cluster-admin \\\
+  --serviceaccount=kube-system:kube-admin-sa\
+sudo kubectl --kubeconfig /etc/kubernetes/admin.conf create token kube-admin-sa -n kube-system --duration=10080m\
+\
+\pard\pardeftab720\partightenfactor0
+\cf10 \cb12 \expnd0\expndtw0\kerning0
+sudo apt-get install xfsprogs\
+\pard\pardeftab720\partightenfactor0
+
+\f2\fs32 \cf10 \cb11 lsblk -f
+\f0\fs28 \cb12 \
+sudo mkfs.xfs /dev/sda\cf0 \cb1 \kerning1\expnd0\expndtw0 \
+\
+kubectl --kubeconfig ./helm/helm-config.yaml get pods\
+kustomize build --enable-helm ./Kustomization > kustomized_output.yaml\
+kubectl --kubeconfig ./Helm/helm-config.yaml kustomize kustomization --enable-helm | kubectl --kubeconfig ./Helm/helm-config.yaml apply -f -\
+\pard\tx720\tx1440\tx2160\tx2880\tx3600\tx4320\tx5040\tx5760\tx6480\tx7200\tx7920\tx8640\pardeftab720\pardirnatural\partightenfactor0
+\cf0 \
+#Shutdown cluster\
+sudo systemctl stop kubelet\
+sudo systemctl stop kube-proxy\
+sudo systemctl stop docker\
+\
+#resolve FQDN\
+sudo journalctl -u kubelet -f\
+sudo hostnamectl set-hostname dt-pltfm-dev-master-01.dockerknight.com\
+sudo systemctl daemon-reload\
+sudo systemctl restart kubelet}
